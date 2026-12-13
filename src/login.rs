@@ -1,5 +1,10 @@
-use crate::readconfig::readconfig; 
-use std::io::{self, Write}; 
+use crate::readconfig::{readconfig, UserConfig};
+use std::io::{self, Write};
+
+// 纯逻辑：校验输入凭据是否匹配配置；从 login 中抽出以便测试
+fn credentials_match(input_name: &str, input_pwd: &str, config: &UserConfig) -> bool {
+    input_name == config.user.name && input_pwd == config.user.password
+}
 
 pub fn login() {
     let config = match readconfig() {
@@ -23,11 +28,50 @@ pub fn login() {
         io::stdin().read_line(&mut input_pwd).unwrap();
         let input_pwd = input_pwd.trim();
 
-        if input_name == config.user.name && input_pwd == config.user.password {
+        if credentials_match(input_name, input_pwd, &config) {
             println!("Login successful! Welcome, {}!\n", input_name);
-            break; 
+            break;
         } else {
             println!("Invalid credentials. Please try again.\n");
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::readconfig::User;
+
+    fn sample_config() -> UserConfig {
+        UserConfig {
+            user: User {
+                name: "SecretPumpkin".to_string(),
+                password: "1683".to_string(),
+            },
+        }
+    }
+
+    #[test]
+    fn correct_credentials_match() {
+        let cfg = sample_config();
+        assert!(credentials_match("SecretPumpkin", "1683", &cfg));
+    }
+
+    #[test]
+    fn wrong_password_does_not_match() {
+        let cfg = sample_config();
+        assert!(!credentials_match("SecretPumpkin", "wrong", &cfg));
+    }
+
+    #[test]
+    fn wrong_username_does_not_match() {
+        let cfg = sample_config();
+        assert!(!credentials_match("someone-else", "1683", &cfg));
+    }
+
+    #[test]
+    fn credentials_are_case_sensitive() {
+        let cfg = sample_config();
+        assert!(!credentials_match("secretpumpkin", "1683", &cfg));
     }
 }

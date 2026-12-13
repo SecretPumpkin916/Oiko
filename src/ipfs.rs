@@ -104,3 +104,17 @@ pub async fn pin_file(cid: &str) -> Result<(), String> {
     println!("File pinned successfully.");
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // 文件不存在时应立即报错，且不发起任何网络请求
+    #[tokio::test]
+    async fn upload_missing_file_returns_error() {
+        let missing = std::env::temp_dir().join("oiko_definitely_missing_file_xyz.bin");
+        let _ = std::fs::remove_file(&missing); // 确保它不存在
+        let err = upload_to_ipfs(missing.to_str().unwrap()).await.unwrap_err();
+        assert!(err.contains("File not found"), "unexpected error: {}", err);
+    }
+}
