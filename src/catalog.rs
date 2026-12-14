@@ -18,12 +18,13 @@ pub struct Catalog {
 
 impl Catalog {
     // Load catalog from local JSON file
+    #[allow(dead_code)] // 公开 API；app 走可注入路径的 load_from
     pub fn load() -> Self {
         Catalog::load_from(PathBuf::from("oiko_catalog.json"))
     }
 
-    // 与 load 相同的加载逻辑，但允许指定文件路径（测试用，可注入临时路径）
-    fn load_from(file_path: PathBuf) -> Self {
+  
+    pub(crate) fn load_from(file_path: PathBuf) -> Self {
         let projects = if file_path.exists() {
             let data = fs::read_to_string(&file_path).unwrap_or_default();
             serde_json::from_str(&data).unwrap_or_default()
@@ -74,7 +75,7 @@ mod tests {
 
     static COUNTER: AtomicU64 = AtomicU64::new(0);
 
-    // 每个测试一个独立临时文件，避免并行测试互相踩踏，也不碰真实的 oiko_catalog.json
+
     fn temp_catalog_path(tag: &str) -> PathBuf {
         let n = COUNTER.fetch_add(1, Ordering::Relaxed);
         std::env::temp_dir().join(format!(
@@ -112,7 +113,7 @@ mod tests {
         assert!(cat.add_project(sample_project("alpha")).is_ok());
         assert_eq!(cat.projects.len(), 1);
 
-        // 重新从文件加载，确认真的落盘了
+
         let reloaded = Catalog::load_from(path.clone());
         assert_eq!(reloaded.projects.len(), 1);
         assert_eq!(reloaded.projects[0].name, "alpha");
