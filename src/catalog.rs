@@ -22,7 +22,6 @@ impl Catalog {
         Catalog::load_from(PathBuf::from("oiko_catalog.json"))
     }
 
-    // 与 load 相同的加载逻辑，但允许指定文件路径（测试用，可注入临时路径）
     fn load_from(file_path: PathBuf) -> Self {
         let projects = if file_path.exists() {
             let data = fs::read_to_string(&file_path).unwrap_or_default();
