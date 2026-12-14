@@ -109,7 +109,7 @@ pub async fn pin_file(cid: &str) -> Result<(), String> {
 mod tests {
     use super::*;
 
-    // 文件不存在时应立即报错，且不发起任何网络请求
+
     #[tokio::test]
     async fn upload_missing_file_returns_error() {
         let missing = std::env::temp_dir().join("oiko_definitely_missing_file_xyz.bin");
