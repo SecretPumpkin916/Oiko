@@ -13,7 +13,6 @@ pub struct User {
     pub password: String, 
 }
 
-// 把解析逻辑单独抽出，方便单元测试；行为与原实现完全一致
 fn parse_config(contents: &str) -> io::Result<UserConfig> {
     toml::from_str(contents)
         .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
