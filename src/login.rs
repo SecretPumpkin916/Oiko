@@ -1,7 +1,7 @@
 use crate::readconfig::{readconfig, UserConfig};
 use std::io::{self, Write};
 
-// 纯逻辑：校验输入凭据是否匹配配置；从 login 中抽出以便测试
+
 fn credentials_match(input_name: &str, input_pwd: &str, config: &UserConfig) -> bool {
     input_name == config.user.name && input_pwd == config.user.password
 }
